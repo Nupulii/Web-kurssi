@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Page title</title>
   <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
   <header>
@@ -16,8 +17,38 @@
     </nav>
   </header>
   <main>
-    <h1>Autokorjaamo Hakola</h1>
-    <p>Lorem ipsum...</p>
+    <main>
+  <h1>Huoltopyyntö</h1>
+
+<button popovertarget="hours">Aukioloajat</button>
+<div id="hours" popover>Arkisin auki, lauantaisin sopimuksen mukaan.</div>
+
+<form id="contact-form" novalidate>
+  <label for="reg">Rekisterinumero</label>
+  <input id="reg" autocomplete="off" placeholder="ABC-123" aria-describedby="reg-error">
+  <p id="reg-error" class="error"></p>
+
+  <label for="issue">Vian kuvaus</label>
+  <textarea id="issue" rows="5" aria-describedby="issue-error"></textarea>
+  <p id="issue-error" class="error"></p>
+
+  <label for="name">Nimi</label>
+  <input id="name" autocomplete="name" aria-describedby="name-error">
+  <p id="name-error" class="error"></p>
+
+  <label for="phone">Puhelinnumero</label>
+  <input id="phone" type="tel" autocomplete="tel" aria-describedby="phone-error">
+  <p id="phone-error" class="error"></p>
+
+  <label for="date">Toivottu päivä</label>
+  <input id="date" type="date" aria-describedby="date-error">
+  <p id="date-error" class="error"></p>
+
+  <button type="submit">Tallenna huoltopyyntö</button>
+</form>
+
+<p id="form-status" role="status"></p>
+</main>
   </main>
 </body>
 </html>
