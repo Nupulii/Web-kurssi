@@ -1,1 +1,1 @@
-Tummanvihreä, kermanvalkoinen ja sinapinkeltainen tuovat työtilamaista tunnelmaa.
+Värit valitsi itse asiakas niin niistä en osaa sanoa paljoa. Kai kermanvalkoinen ja sinapinkeltainen menevät mukavasti yhteen ja niihin kontrastina tummanvihreä ei pidä sivua niin yksivärisenä. 

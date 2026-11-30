@@ -1,43 +1,115 @@
-console.log('app.js loaded');
-
+const API = 'https://vectorsigma.org/briefer/api/v1';
+const CUSTOMER = 4;
+const ITEMS_URL = `${API}/items?customer=${CUSTOMER}&lang=fi`;
+const CUSTOMER_URL = `${API}/customer?customer=${CUSTOMER}&lang=fi`;
 const search = document.getElementById('search');
 
-if (search) {
-  const items = [
-    { name: 'Öljynvaihto', price: 89 },
-    { name: 'Renkaiden vaihto', price: 60 },
-    { name: 'Jarrujen huolto', price: 150 },
-    { name: 'Määräaikaishuolto', price: 220 },
-    { name: 'Katsastusta edeltävä tarkastus', price: 75 },
-  ];
+async function fetchJson(url, tries = 3) {
+  for (let i = 0; i < tries; i++) {
+    const response = await fetch(url);
+    if (response.status === 429) {
+      const wait = Number(response.headers.get('Retry-After')) || 2;
+      await new Promise(resolve => setTimeout(resolve, wait * 1000));
+      continue;
+    }
+    if (!response.ok) throw new Error(`Virhe ${response.status}`);
+    return response.json();
+  }
+  throw new Error('Palvelin on liian kiireinen. Yritä myöhemmin uudelleen.');
+}
 
+function formatHours(hours) {
+  return hours
+    .map(h => {
+      const time = h.open && h.close ? `${h.open}–${h.close}` : (h.note ?? 'suljettu');
+      return `${h.days} ${time}`;
+    })
+    .join(', ');
+}
+
+const customerInfo = document.getElementById('customer-info');
+
+if (customerInfo) {
+  fetchJson(CUSTOMER_URL)
+    .then(data => {
+      const parts = [];
+      if (data.company) parts.push(data.company);
+      if (Array.isArray(data.hours) && data.hours.length) {
+        parts.push(`Aukioloajat: ${formatHours(data.hours)}`);
+      }
+      if (data.address) parts.push(data.address);
+      customerInfo.textContent = parts.join(' · ');
+    })
+    .catch(() => {
+      customerInfo.textContent = 'Yhteystietojen lataus epäonnistui.';
+    });
+}
+
+if (search) {
   const sort = document.getElementById('sort');
   const list = document.getElementById('list');
   const status = document.getElementById('status');
+  const moreButton = document.getElementById('more');
 
-  function render() {
-    const query = search.value.trim().toLowerCase();
+  let items = [];
+  let nextUrl = null;
 
-    const shown = items
-      .filter(item => item.name.toLowerCase().includes(query))
-      .sort((a, b) =>
-        sort.value === 'price' ? a.price - b.price : a.name.localeCompare(b.name, 'fi')
-      );
+function render() {
+  const query = search.value.trim().toLowerCase();
 
-    list.textContent = '';
-    shown.forEach(item => {
-      const li = document.createElement('li');
-      li.textContent = `${item.name} – ${item.price} €`;
-      list.appendChild(li);
+  const shown = items
+    .filter(item => (item.name ?? '').toLowerCase().includes(query))
+    .sort((a, b) => {
+      if (sort.value === 'price') {
+        const pa = a.price_from ?? Infinity;
+        const pb = b.price_from ?? Infinity;
+        if (pa === pb) return (a.name ?? '').localeCompare(b.name ?? '', 'fi');
+        return pa - pb;
+      }
+      return (a.name ?? '').localeCompare(b.name ?? '', 'fi');
     });
 
+  list.textContent = '';
+  shown.forEach(item => {
+    const li = document.createElement('li');
+    const name = item.name ?? 'Nimetön palvelu';
+    const price = item.price_from != null ? `alk. ${item.price_from} €` : 'hinta sovitaan';
+    const duration = item.duration_h != null ? `, kesto noin ${item.duration_h} h` : '';
+    li.textContent = `${name} – ${price}${duration}`;
+    list.appendChild(li);
+  });
+
+  if (items.length === 0) {
+    status.textContent = 'Ei palveluita.';
+  } else if (shown.length === 0) {
+    status.textContent = 'Haulla ei löytynyt palveluita.';
+  } else {
     status.textContent = `Näytetään ${shown.length} / ${items.length} palvelua`;
   }
+  moreButton.hidden = !nextUrl;
+}
 
+  async function loadPage(url) {
+    status.textContent = 'Ladataan...';
+    moreButton.disabled = true;
+    try {
+      const data = await fetchJson(url);
+      const newItems = Array.isArray(data) ? data : (data.items ?? []);   
+      items = items.concat(newItems);
+      nextUrl = data.next ?? null;                                        
+      render();
+    } catch (error) {
+      status.textContent = `Palveluiden lataus epäonnistui. ${error.message}`;
+    } finally {
+      moreButton.disabled = false;
+    }
+  }
   search.addEventListener('input', render);
   sort.addEventListener('change', render);
-  render();
-}
+  moreButton.addEventListener('click', () => loadPage(nextUrl));
+
+  loadPage(ITEMS_URL);
+
 
 const form = document.getElementById('contact-form');
 
@@ -99,4 +171,4 @@ const fields = [
       formStatus.textContent = 'Tallennus ei onnistunut.';
     }
   });
-}
+}}
