@@ -1,22 +1,25 @@
-
 :root {
-      --text: #1f3d2b;
-      --bg: #f7f3e8;
-      --brand: #c8902e;
+  color-scheme: light dark;
+  --text: #1f3d2b;
+  --bg: #f7f3e8;
+  --brand: #c8902e;
+  --link: #8a5a00;
+  --error: #9b1c1c;
+  --on-brand: #1f3d2b;
+  --space: 1rem;
 }
+
+* { box-sizing: border-box; }
 
 body {
-      font-family: 'Courier New', Courier, monospace;
-      line-height: 1.5;
-      max-width: 65ch;
-      margin:auto;
-      padding: 1rem;
-      color: var(--text);
-      background-color: var(--bg);
-      
+  font-family: 'Courier New', Courier, monospace;
+  line-height: 1.5;
+  max-width: 65ch;
+  margin: 0 auto;
+  padding: var(--space);
+  color: var(--text);
+  background-color: var(--bg);
 }
-
-:root { --error: #9b1c1c; }
 
 .error { color: var(--error); margin: 0.25rem 0 var(--space); min-height: 1.5em; }
 label { display: block; margin-top: var(--space); }
@@ -25,19 +28,6 @@ input, textarea { width: 100%; }
 
 [aria-invalid="true"] {
   border-color: var(--error);
-}
-css
-:root {
-  --link: #8a5a00;
-  --space: 1rem;
-}
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  padding-bottom: var(--space);
-  border-bottom: 3px solid var(--brand);
-  margin-bottom: var(--space);
 }
 
 nav a {
@@ -51,7 +41,7 @@ nav a {
 
 nav a:hover {
   background-color: var(--brand);
-  color: var(--text);
+  color: var(--on-brand);
 }
 
 nav a:focus-visible {
@@ -62,4 +52,20 @@ nav a:focus-visible {
 nav a[aria-current="page"] {
   background-color: var(--text);
   color: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #f2ecd9;
+    --bg: #14231b;
+    --brand: #e0b25a;
+    --link: #f0c36d;
+    --error: #ff9b9b;
+    --on-brand: #14231b;
+  }
+}
+img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
 }

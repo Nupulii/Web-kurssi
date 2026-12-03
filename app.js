@@ -17,6 +17,36 @@ async function fetchJson(url, tries = 3) {
   }
   throw new Error('Palvelin on liian kiireinen. Yritä myöhemmin uudelleen.');
 }
+let closedDates = [];
+
+function formatDate(iso) {
+  const [year, month, day] = iso.split('-');
+  return `${Number(day)}.${Number(month)}.${year}`;
+}
+
+const customerInfo = document.getElementById('customer-info');
+const closedInfo = document.getElementById('closed-dates');
+
+if (customerInfo) {
+  fetchJson(CUSTOMER_URL)
+    .then(data => {
+      const parts = [];
+      if (data.company) parts.push(data.company);
+      if (Array.isArray(data.hours) && data.hours.length) {
+        parts.push(`Aukioloajat: ${formatHours(data.hours)}`);
+      }
+      if (data.address) parts.push(data.address);
+      customerInfo.textContent = parts.join(' · ');
+
+      closedDates = Array.isArray(data.closed_dates) ? data.closed_dates : [];
+      if (closedInfo && closedDates.length) {
+        closedInfo.textContent = `Suljettu päivinä: ${closedDates.map(formatDate).join(', ')}`;
+      }
+    })
+    .catch(() => {
+      customerInfo.textContent = 'Yhteystietojen lataus epäonnistui.';
+    });
+}
 
 function formatHours(hours) {
   return hours
@@ -26,8 +56,6 @@ function formatHours(hours) {
     })
     .join(', ');
 }
-
-const customerInfo = document.getElementById('customer-info');
 
 if (customerInfo) {
   fetchJson(CUSTOMER_URL)
@@ -110,26 +138,30 @@ function render() {
 
   loadPage(ITEMS_URL);
 
-
+}
 const form = document.getElementById('contact-form');
+console.log('form found:', form);
 
 if (form) {
-  const today = new Date();
-const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-document.getElementById('date').min = todayStr;
+  const formStatus = document.getElementById('form-status');
 
-const fields = [
-  { id: 'reg', check: v => /^[A-ZÅÄÖ]{2,3}-\d{1,3}$/i.test(v.trim()) ? '' : 'Kirjoita rekisterinumero muodossa ABC-123.' },
-  { id: 'issue', check: v => v.trim().length >= 10 ? '' : 'Kuvaile vika vähintään 10 merkillä.' },
-  { id: 'name', check: v => v.trim() ? '' : 'Kirjoita nimesi.' },
-  { id: 'phone', check: v => /^\+?[\d\s-]{7,15}$/.test(v.trim()) ? '' : 'Kirjoita puhelinnumero, esimerkiksi 040 123 4567.' },
-  { id: 'date', check: v => {
-      if (!v) return 'Valitse toivottu päivä.';
-      if (v < todayStr) return 'Päivä on jo mennyt. Valitse tämä päivä tai myöhempi.';
-      if (new Date(v + 'T12:00').getDay() === 0) return 'Olemme suljettuina sunnuntaisin. Valitse arkipäivä tai lauantai.';
-      return '';
-    } },
-];
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  document.getElementById('date').min = todayStr;
+
+  const fields = [
+    { id: 'reg', check: v => /^[A-ZÅÄÖ]{2,3}-\d{1,3}$/i.test(v.trim()) ? '' : 'Kirjoita rekisterinumero muodossa ABC-123. Puhelinnumero kuuluu alempaan kenttään.' },
+    { id: 'issue', check: v => v.trim().length >= 10 ? '' : 'Kuvaile vika vähintään 10 merkillä.' },
+    { id: 'name', check: v => v.trim() ? '' : 'Kirjoita nimesi.' },
+    { id: 'phone', check: v => /^\+?[\d\s-]{7,15}$/.test(v.trim()) ? '' : 'Kirjoita puhelinnumero, esimerkiksi 040 123 4567.' },
+    { id: 'date', check: v => {
+        if (!v) return 'Valitse toivottu päivä.';
+        if (v < todayStr) return 'Päivä on jo mennyt. Valitse tämä päivä tai myöhempi.';
+        if (closedDates.includes(v)) return 'Korjaamo on suljettu tänä päivänä. Valitse toinen päivä.';
+        if (new Date(v + 'T12:00').getDay() === 0) return 'Olemme suljettuina sunnuntaisin. Valitse arkipäivä tai lauantai.';
+        return '';
+      } },
+  ];
 
   function validate(field) {
     const input = document.getElementById(field.id);
@@ -149,6 +181,7 @@ const fields = [
 
   form.addEventListener('submit', event => {
     event.preventDefault();
+    console.log('submit fired');
     formStatus.textContent = '';
 
     let firstInvalid = null;
@@ -165,10 +198,10 @@ const fields = [
     const data = {};
     fields.forEach(({ id }) => { data[id] = document.getElementById(id).value; });
     try {
-      localStorage.setItem('contact-draft', JSON.stringify(data));
-    formStatus.textContent = 'Huoltopyyntö on valmis ja tallennettu. Korjaamo soittaa takaisin ja vahvistaa ajan.';
+      localStorage.setItem('huoltopyynto', JSON.stringify(data));
+      formStatus.textContent = 'Huoltopyyntö on valmis ja tallennettu tähän selaimeen. Sitä ei ole vielä lähetetty korjaamolle.';
     } catch {
-      formStatus.textContent = 'Tallennus ei onnistunut.';
+      formStatus.textContent = 'Tallennus selaimeen ei onnistunut.';
     }
   });
-}}
+}
