@@ -1,6 +1,6 @@
 const API = 'https://vectorsigma.org/briefer/api/v1';
 const CUSTOMER = 4;
-const ITEMS_URL = `${API}/items?customer=${CUSTOMER}&lang=fi`;
+const ITEMS_URL = `${API}/items?customer=${CUSTOMER}&lang=fi&limit=4`;
 const CUSTOMER_URL = `${API}/customer?customer=${CUSTOMER}&lang=fi`;
 const search = document.getElementById('search');
 
@@ -81,6 +81,7 @@ if (search) {
 
   let items = [];
   let nextUrl = null;
+  
 
 function render() {
   const query = search.value.trim().toLowerCase();
@@ -116,7 +117,11 @@ function render() {
   }
   moreButton.hidden = !nextUrl;
 }
-
+function buildNextUrl(next) {
+  if (!next) return null;
+  if (String(next).startsWith('http')) return next;
+  return `${ITEMS_URL}&cursor=${encodeURIComponent(next)}`;
+}
   async function loadPage(url) {
     status.textContent = 'Ladataan...';
     moreButton.disabled = true;
@@ -124,7 +129,7 @@ function render() {
       const data = await fetchJson(url);
       const newItems = Array.isArray(data) ? data : (data.items ?? []);   
       items = items.concat(newItems);
-      nextUrl = data.next ?? null;                                        
+      nextUrl = buildNextUrl(data.next);                                    
       render();
     } catch (error) {
       status.textContent = `Palveluiden lataus epäonnistui. ${error.message}`;

@@ -78,7 +78,26 @@ nav a[aria-current="page"] {
     padding: var(--space);
   }
 }
+[popover] {
+  max-width: min(90vw, 40ch);
+  overflow-wrap: anywhere;
+}
 
+[popover] h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+[popover]::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
 @media (prefers-color-scheme: dark) {
   :root {
     --text: #f2ecd9;
@@ -90,7 +109,7 @@ nav a[aria-current="page"] {
   }
 }
 img {
-  max-width: 100%;
+  max-width: 1200px;
   height: auto;
   border-radius: 0.5rem;
 }

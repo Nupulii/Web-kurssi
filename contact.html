@@ -4,6 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Yhteystiedot Autokorjaamo Hakola</title>
+  <meta name="description" content="Autokorjaamo Hakolan palvelut ja suuntaa-antavat hinnat Kauhavalla.">
+  <meta property="og:title" content="Palvelut - Autokorjaamo Hakola">
+  <meta property="og:description" content="Huollot, jarrut, renkaat ja katsastuskunnostus Kauhavalla.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://Nupulii.github.io/REPO/listing.html">
+  <meta property="og:image" content="https://Nupulii.github.io/REPO/images/HiPaint_1796261455890.jpg">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
@@ -18,9 +25,13 @@
   </header>
   <main>
   <h1>Huoltopyyntö</h1>
-  <p id="customer-info"></p>
+<button type="button" popovertarget="hours">Aukioloajat ja yhteystiedot</button>
+<div id="hours" popover>
+  <h2>Autokorjaamo Hakola</h2>
+  <p id="customer-info">Ladataan...</p>
   <p id="closed-dates"></p>
-
+  <button type="button" popovertarget="hours" popovertargetaction="hide">Sulje</button>
+</div>
 <form id="contact-form" novalidate>
   <label for="reg">Rekisterinumero</label>
   <input id="reg" autocomplete="off" placeholder="ABC-123" aria-describedby="reg-error">
