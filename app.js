@@ -47,7 +47,80 @@ if (customerInfo) {
       customerInfo.textContent = 'Yhteystietojen lataus epäonnistui.';
     });
 }
+const NEWS_URL = `${API}/news?customer=${CUSTOMER}&lang=fi`;
+const READ_KEY = 'luetut-uutiset';
 
+function getReadIds() {
+  try {
+    const ids = JSON.parse(localStorage.getItem(READ_KEY) || '[]');
+    return Array.isArray(ids) ? ids : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveReadId(id) {
+  const ids = getReadIds();
+  if (!ids.includes(id)) ids.push(id);
+  try { localStorage.setItem(READ_KEY, JSON.stringify(ids)); } catch {}
+}
+
+function markRead(article, button) {
+  article.setAttribute('data-read', 'true');
+  button.textContent = 'Luettu';
+}
+
+const newsBox = document.getElementById('news');
+
+if (newsBox) {
+  const newsStatus = document.getElementById('news-status');
+
+  (async () => {
+    newsStatus.textContent = 'Ladataan uutisia...';
+    try {
+      const data = await fetchJson(NEWS_URL);
+      const newsItems = Array.isArray(data.items) ? data.items : [];
+      const readIds = getReadIds();
+
+      newsItems.forEach(item => {
+        if (!item.id) return;
+
+        const article = document.createElement('article');
+        article.setAttribute('data-id', item.id);
+
+        const title = document.createElement('h3');
+        title.textContent = item.title ?? '';
+
+        const dateLine = document.createElement('p');
+        if (item.date) {
+          const time = document.createElement('time');
+          time.setAttribute('datetime', item.date);
+          time.textContent = formatDate(item.date);
+          dateLine.append(time);
+        }
+
+        const text = document.createElement('p');
+        text.textContent = item.text ?? '';
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Merkitse luetuksi';
+        button.addEventListener('click', () => {
+          saveReadId(item.id);
+          markRead(article, button);
+        });
+
+        article.append(title, dateLine, text, button);
+        if (readIds.includes(item.id)) markRead(article, button);
+        newsBox.append(article);
+      });
+
+      newsStatus.textContent = newsItems.length ? '' : 'Ei uutisia.';
+    } catch {
+      newsStatus.textContent = 'Uutisten lataus epäonnistui.';
+    }
+  })();
+}
 function formatHours(hours) {
   return hours
     .map(h => {
